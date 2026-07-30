@@ -21,4 +21,19 @@ describe('computeDiff', () => {
 		const rows = computeDiff(base, [{ ...base[0], quantity: 11 }, base[1]]);
 		expect(rows.find((r) => r.sku === 'SKU-A')?.kind).toBe('changed');
 	});
+
+	it('detects a price-only change as changed', () => {
+		const rows = computeDiff(base, [{ ...base[0], unitPrice: 550 }, base[1]]);
+		expect(rows.find((r) => r.sku === 'SKU-A')?.kind).toBe('changed');
+	});
+
+	it('detects a description-only change as changed', () => {
+		// A supplier swap keeps quantity and price but is material to an approver.
+		const rows = computeDiff(base, [{ ...base[0], description: 'Widget A (new supplier)' }, base[1]]);
+		expect(rows.find((r) => r.sku === 'SKU-A')?.kind).toBe('changed');
+	});
+
+	it('reports an identical line as unchanged', () => {
+		expect(computeDiff(base, [...base]).every((r) => r.kind === 'unchanged')).toBe(true);
+	});
 });
