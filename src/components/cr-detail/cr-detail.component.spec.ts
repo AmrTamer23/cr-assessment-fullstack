@@ -3,7 +3,7 @@ import { CrDetailComponent } from './cr-detail.component';
 import { SessionService } from '../../session/session.service';
 import { CrApiService } from '../../api/cr-api.service';
 import { users } from '../../api/fixtures';
-import { ReqUser } from '../../models/cr.models';
+import { CrDetail, ReqUser } from '../../models/cr.models';
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -224,6 +224,31 @@ describe('CrDetailComponent', () => {
 			expect(fixture.componentInstance.detail?.status).toBe('REJECTED');
 			expect(fixture.componentInstance.detail?.audit.at(-1)?.note).toBe('bad supplier');
 			expect(fixture.componentInstance.rejectControl.value).toBe('');
+		});
+
+		it('announces the change so other views can refresh', async () => {
+			const fixture = await render(users.approver, 'CR-1');
+			const emitted: CrDetail[] = [];
+			fixture.componentInstance.changed.subscribe((d) => emitted.push(d));
+
+			typeReason(fixture, 'bad supplier');
+			button(fixture, '.cr-actions__reject-btn').click();
+			await flush();
+
+			expect(emitted.map((d) => d.status)).toEqual(['REJECTED']);
+		});
+
+		it('announces nothing when the call fails', async () => {
+			const fixture = await render(users.approver, 'CR-1');
+			const emitted: CrDetail[] = [];
+			fixture.componentInstance.changed.subscribe((d) => emitted.push(d));
+
+			typeReason(fixture, 'bad supplier');
+			TestBed.inject(CrApiService).failNext = true;
+			button(fixture, '.cr-actions__reject-btn').click();
+			await flush();
+
+			expect(emitted).toEqual([]);
 		});
 
 		it('keeps the typed reason when the call fails', async () => {

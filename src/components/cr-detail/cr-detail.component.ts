@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { CrApiService } from '../../api/cr-api.service';
@@ -25,6 +25,7 @@ const MIN_REASON_LENGTH = 5;
 })
 export class CrDetailComponent implements OnChanges {
 	@Input() id!: string;
+	@Output() changed = new EventEmitter<CrDetail>();
 
 	state: ViewState<CrDetail> = idle();
 	submitting = false;
@@ -99,6 +100,7 @@ export class CrDetailComponent implements OnChanges {
 		try {
 			const updatedDetail = await this.api.approve(this.session.user, this.id, new Date().toISOString());
 			this.state = { status: 'loaded', data: updatedDetail };
+			this.changed.emit(updatedDetail);
 		} catch (err) {
 			this.actionError = (err as Error).message;
 		} finally {
@@ -116,6 +118,7 @@ export class CrDetailComponent implements OnChanges {
 			const updatedDetail = await this.api.reject(this.session.user, this.id, new Date().toISOString(), this.rejectControl.value.trim());
 			this.state = { status: 'loaded', data: updatedDetail };
 			this.rejectControl.reset();
+			this.changed.emit(updatedDetail);
 		} catch (err) {
 			this.actionError = (err as Error).message;
 		} finally {
