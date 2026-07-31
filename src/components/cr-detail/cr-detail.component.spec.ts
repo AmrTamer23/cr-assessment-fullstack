@@ -61,4 +61,15 @@ describe('CrDetailComponent', () => {
 		fixture.detectChanges();
 		expect(fixture.nativeElement.querySelector('.cr-detail__header h2').textContent).toContain('Replace SKU-B supplier');
 	});
+
+	it('renders the timeline oldest first', async () => {
+		const fixture = await render(users.approver, 'CR-1'); // CR-1's audit is stored newest-first
+		const actions = [...fixture.nativeElement.querySelectorAll('.cr-timeline__action')].map((el) => el.textContent.trim());
+		expect(actions).toEqual(['CREATE', 'SUBMIT', 'SEND_FOR_APPROVAL']);
+	});
+
+	it('leaves the loaded audit data in the order the API returned it', async () => {
+		const fixture = await render(users.approver, 'CR-1');
+		expect(fixture.componentInstance.detail?.audit.map((e) => e.action)).toEqual(['SEND_FOR_APPROVAL', 'SUBMIT', 'CREATE']);
+	});
 });

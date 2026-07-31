@@ -56,8 +56,7 @@ export class CrDetailComponent implements OnChanges {
 
 	/** Approval timeline, oldest-first. */
 	get timeline(): TimelineEntry[] {
-		// TODO: return the audit entries ordered chronologically (oldest first).
-		return this.detail?.audit ?? [];
+		return [...(this.detail?.audit ?? [])].sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
 	}
 
 	/** No reject policy exists in the `cr_{action}_{scope}` convention, so reject uses approve authority. */

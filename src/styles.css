@@ -63,3 +63,8 @@ button:disabled {
 .cr-actions__reject:disabled {
 	opacity: 0.5;
 }
+
+.cr-timeline__entry {
+	display: flex;
+	gap: 0.5rem;
+}
