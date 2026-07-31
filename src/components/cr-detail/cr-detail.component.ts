@@ -8,6 +8,9 @@ import { idle, loading, ViewState } from '../../common/view-state';
 import { computeDiff, DiffRow } from '../diff.util';
 import { formatMoney } from '../../common/money.util';
 import { canApprovePolicy } from '../../common/permissions';
+import { meaningfulText } from '../../common/validators';
+
+const MIN_REASON_LENGTH = 5;
 
 /**
  * Change Request DETAIL page: loads a CR and renders the diff/preview, the approval timeline, and
@@ -26,8 +29,7 @@ export class CrDetailComponent implements OnChanges {
 	state: ViewState<CrDetail> = idle();
 	submitting = false;
 	actionError?: string;
-	// TODO: add validation so the form is invalid until a reason is entered.
-	rejectControl = new FormControl('', { nonNullable: true });
+	rejectControl = new FormControl<string>('', { nonNullable: true, validators: [meaningfulText(MIN_REASON_LENGTH)] });
 
 	constructor(private readonly api: CrApiService, private readonly session: SessionService) {}
 
@@ -74,18 +76,43 @@ export class CrDetailComponent implements OnChanges {
 		return this.detail?.status === 'PENDING_APPROVAL' && this.canReview;
 	}
 
+	get rejectReasonError(): string | null {
+		if (this.rejectControl.valid) return null;
+		return this.rejectControl.hasError('required') ? 'Please enter a reason.' : `Please give at least ${MIN_REASON_LENGTH} characters.`;
+	}
+
 	fmt(amount: number): string {
 		return this.detail ? formatMoney(amount, this.detail.currency) : String(amount);
 	}
 
 	async approve(): Promise<void> {
-		// TODO: perform the approve action through the API and reflect the outcome in the view.
-		throw new Error('approve() not implemented');
+		if (!this.canApprove || this.submitting) return;
+		this.actionError = undefined;
+		this.submitting = true;
+		try {
+			const updatedDetail = await this.api.approve(this.session.user, this.id, new Date().toISOString());
+			this.state = { status: 'loaded', data: updatedDetail };
+		} catch (err) {
+			this.actionError = (err as Error).message;
+		} finally {
+			this.submitting = false;
+		}
 	}
 
 	async reject(): Promise<void> {
-		// TODO: require a valid rejectControl, then perform the reject action through the API and
-		//       reflect the outcome in the view.
-		throw new Error('reject() not implemented');
+		if (!this.canReject || this.submitting) return;
+		this.actionError = undefined;
+		this.rejectControl.markAsTouched(); // otherwise the inline reason error stays hidden
+		if (this.rejectControl.invalid) return;
+		this.submitting = true;
+		try {
+			const updatedDetail = await this.api.reject(this.session.user, this.id, new Date().toISOString(), this.rejectControl.value.trim());
+			this.state = { status: 'loaded', data: updatedDetail };
+			this.rejectControl.reset();
+		} catch (err) {
+			this.actionError = (err as Error).message;
+		} finally {
+			this.submitting = false;
+		}
 	}
 }

@@ -61,9 +61,7 @@
 					Reason for rejection
 					<textarea class="cr-actions__reason" [formControl]="rejectControl"></textarea>
 				</label>
-				<p *ngIf="rejectControl.invalid && rejectControl.touched" class="cr-actions__reason-error" role="alert">
-					Please enter a reason.
-				</p>
+				<p *ngIf="rejectReasonError && rejectControl.touched" class="cr-actions__reason-error" role="alert">{{ rejectReasonError }}</p>
 				<button type="button" class="cr-actions__reject-btn" [disabled]="!canReject || submitting || rejectControl.invalid" (click)="reject()">
 					Reject
 				</button>
