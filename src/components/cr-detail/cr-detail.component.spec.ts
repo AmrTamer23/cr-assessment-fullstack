@@ -87,6 +87,21 @@ describe('CrDetailComponent', () => {
 		expect(fixture.componentInstance.detail?.audit.map((e) => e.action)).toEqual(['SEND_FOR_APPROVAL', 'SUBMIT', 'CREATE']);
 	});
 
+	describe('diff panel', () => {
+		it('shows both descriptions when only the description changed', async () => {
+			const fixture = await render(users.approver, 'CR-2'); // SKU-B: same qty and price, new supplier
+			const row = fixture.nativeElement.querySelector('.cr-diff__row');
+			expect(row.querySelector('.cr-diff__kind').textContent.trim()).toBe('changed');
+			expect(row.querySelector('.cr-diff__description').textContent.trim()).toBe('Widget B → Widget B (new supplier)');
+		});
+
+		it('shows the description once when it did not change', async () => {
+			const fixture = await render(users.approver, 'CR-1');
+			const cells = [...fixture.nativeElement.querySelectorAll('.cr-diff__description')].map((c: Element) => c.textContent?.trim());
+			expect(cells).toEqual(['Widget A', 'Widget B']);
+		});
+	});
+
 	describe('approve', () => {
 		it('applies the new status and audit entry from the response', async () => {
 			const fixture = await render(users.approver, 'CR-1');

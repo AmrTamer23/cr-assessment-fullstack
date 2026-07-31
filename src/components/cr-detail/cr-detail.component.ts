@@ -56,6 +56,13 @@ export class CrDetailComponent implements OnChanges {
 		return this.detail ? computeDiff(this.detail.baselineLineItems, this.detail.proposedLineItems) : [];
 	}
 
+	describeChange(row: DiffRow): string {
+		const before = row.baseline?.description;
+		const after = row.proposed?.description;
+		if (before && after) return before === after ? before : `${before} → ${after}`;
+		return before ?? after ?? '—';
+	}
+
 	/** Approval timeline, oldest-first. */
 	get timeline(): TimelineEntry[] {
 		return [...(this.detail?.audit ?? [])].sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
