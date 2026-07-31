@@ -9,18 +9,14 @@ export interface DiffRow {
 	proposed?: LineItem;
 }
 
-/**
- * True when every reviewable field of a line item is identical. A line counts as changed if its
- * quantity, unit price OR description moved — a supplier swap keeps the money the same but is still
- * material to an approver, so it must not be hidden as "unchanged".
- */
+/** Same line = same quantity, price and description. A description-only edit (new supplier) still matters. */
 function isSameLine(a: LineItem, b: LineItem): boolean {
 	return a.quantity === b.quantity && a.unitPrice === b.unitPrice && a.description === b.description;
 }
 
 /**
  * Compute the line-item diff shown in the preview panel: which SKUs were added, removed, changed,
- * or left unchanged between the baseline and the proposed line items. SKU is the identity of a line.
+ * or left unchanged between the baseline and the proposed line items. Lines are matched by SKU.
  */
 export function computeDiff(baseline: LineItem[], proposed: LineItem[]): DiffRow[] {
 	const rows: DiffRow[] = [];

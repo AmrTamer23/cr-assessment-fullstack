@@ -55,11 +55,7 @@
 				Approve
 			</button>
 
-			<!--
-				Rendered even when the user may not act, and disabled instead of hidden, so Approve and Reject
-				answer "may I act?" the same way. `fieldset[disabled]` greys out the reason box natively, which
-				avoids binding [disabled] on a reactive-forms control.
-			-->
+			<!-- Disabled, not hidden, to match Approve. fieldset avoids binding [disabled] on a reactive-forms control. -->
 			<fieldset class="cr-actions__reject" [disabled]="!canReject || submitting">
 				<label>
 					Reason for rejection

@@ -7,11 +7,7 @@ import { ReqUser } from '../../models/cr.models';
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
-/**
- * Start the component's initial load WITHOUT waiting for it, so a test can assert on the in-flight
- * state. `arrange` runs before the first change detection, which is the only chance to arm the mock
- * API's `failNext` switch ahead of the load.
- */
+/** Starts the load without waiting for it. `arrange` runs before ngOnInit, so `failNext` can be set first. */
 async function start(user: ReqUser, arrange?: (api: CrApiService) => void): Promise<ComponentFixture<CrListComponent>> {
 	TestBed.configureTestingModule({
 		imports: [CrListComponent],
@@ -24,7 +20,7 @@ async function start(user: ReqUser, arrange?: (api: CrApiService) => void): Prom
 	return fixture;
 }
 
-/** Start the load and let it settle into its final state. */
+/** Starts the load and lets it settle. */
 async function render(user: ReqUser, arrange?: (api: CrApiService) => void): Promise<ComponentFixture<CrListComponent>> {
 	const fixture = await start(user, arrange);
 	await flush(); // let the mock API resolve
@@ -32,7 +28,7 @@ async function render(user: ReqUser, arrange?: (api: CrApiService) => void): Pro
 	return fixture;
 }
 
-/** Pick a status the way a user does, so the template's (change) binding is covered too. */
+/** Goes through the select so the (change) binding is covered too. */
 function selectStatus(fixture: ComponentFixture<CrListComponent>, status: string): void {
 	const select: HTMLSelectElement = fixture.nativeElement.querySelector('.cr-list__filter');
 	select.value = status;
@@ -58,7 +54,7 @@ describe('CrListComponent', () => {
 			selectStatus(fixture, 'PENDING_APPROVAL');
 			const rows = fixture.nativeElement.querySelectorAll('.cr-list__row');
 			expect(rows.length).toBe(1);
-			expect(rows[0].textContent).toContain('CR-1'); // the right row, not just the right count
+			expect(rows[0].textContent).toContain('CR-1');
 		});
 
 		it('restores every row when the filter returns to ALL', async () => {
@@ -72,15 +68,15 @@ describe('CrListComponent', () => {
 			const fixture = await render(users.approver); // org-alpha has no CANCELLED CRs
 			selectStatus(fixture, 'CANCELLED');
 			const el = fixture.nativeElement;
-			expect(el.querySelector('.cr-list__table')).toBeNull(); // no bare column headers
+			expect(el.querySelector('.cr-list__table')).toBeNull();
 			expect(el.querySelector('.cr-list__no-matches').textContent).toContain('CANCELLED');
-			expect(el.querySelector('.cr-list__empty')).toBeNull(); // the org HAS CRs — that message would be a lie
+			expect(el.querySelector('.cr-list__empty')).toBeNull(); // not the org-empty message
 		});
 	});
 
 	describe('view states', () => {
 		it('shows only the loading message while the request is in flight', async () => {
-			const fixture = await start(users.approver); // deliberately not flushed
+			const fixture = await start(users.approver); // not flushed
 			const el = fixture.nativeElement;
 			expect(el.querySelector('.cr-list__loading')).not.toBeNull();
 			expect(el.querySelector('.cr-list__empty')).toBeNull();

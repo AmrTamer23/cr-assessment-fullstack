@@ -28,7 +28,6 @@ describe('computeDiff', () => {
 	});
 
 	it('detects a description-only change as changed', () => {
-		// A supplier swap keeps quantity and price but is material to an approver.
 		const rows = computeDiff(base, [{ ...base[0], description: 'Widget A (new supplier)' }, base[1]]);
 		expect(rows.find((r) => r.sku === 'SKU-A')?.kind).toBe('changed');
 	});

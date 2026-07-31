@@ -60,11 +60,7 @@ export class CrDetailComponent implements OnInit {
 		return this.detail?.audit ?? [];
 	}
 
-	/**
-	 * Whether the current user holds review authority over this org's CRs. The `cr_{action}_{scope}`
-	 * convention has no reject policy, so reject is treated as the negative outcome of the same
-	 * authority as approve: a reviewer who may approve may also reject.
-	 */
+	/** No reject policy exists in the `cr_{action}_{scope}` convention, so reject uses approve authority. */
 	private get canReview(): boolean {
 		return canApprovePolicy(this.session.user);
 	}
