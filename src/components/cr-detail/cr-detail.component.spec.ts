@@ -76,6 +76,27 @@ describe('CrDetailComponent', () => {
 		expect(fixture.nativeElement.querySelector('.cr-detail__header h2').textContent).toContain('Replace SKU-B supplier');
 	});
 
+	it('ignores a response that a newer request has superseded', async () => {
+		const fixture = await render(users.approver, 'CR-1');
+		const api = TestBed.inject(CrApiService);
+		const real = api.getChangeRequest.bind(api);
+		// CR-2 answers slowly, CR-3 quickly, so the older request resolves last.
+		jest.spyOn(api, 'getChangeRequest').mockImplementation((user, id) => {
+			api.latencyMs = id === 'CR-2' ? 60 : 0;
+			return real(user, id);
+		});
+
+		fixture.componentRef.setInput('id', 'CR-2');
+		fixture.detectChanges();
+		fixture.componentRef.setInput('id', 'CR-3');
+		fixture.detectChanges();
+		await wait(120);
+		fixture.detectChanges();
+
+		expect(fixture.componentInstance.detail?.id).toBe('CR-3');
+		expect(fixture.nativeElement.querySelector('.cr-detail__header h2').textContent).toContain('Extend agreement term');
+	});
+
 	it('renders the timeline oldest first', async () => {
 		const fixture = await render(users.approver, 'CR-1'); // CR-1's audit is stored newest-first
 		const actions = [...fixture.nativeElement.querySelectorAll('.cr-timeline__action')].map((el) => el.textContent.trim());

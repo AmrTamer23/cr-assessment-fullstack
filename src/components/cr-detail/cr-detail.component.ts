@@ -39,12 +39,15 @@ export class CrDetailComponent implements OnChanges {
 	}
 
 	async load(): Promise<void> {
+		const requestedId = this.id;
 		this.state = loading();
 		this.actionError = undefined;
 		try {
-			const detail = await this.api.getChangeRequest(this.session.user, this.id);
+			const detail = await this.api.getChangeRequest(this.session.user, requestedId);
+			if (requestedId !== this.id) return;
 			this.state = { status: 'loaded', data: detail };
 		} catch (err) {
+			if (requestedId !== this.id) return;
 			this.state = { status: 'error', data: null, error: (err as Error).message };
 		}
 	}
