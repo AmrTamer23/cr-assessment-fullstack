@@ -103,9 +103,6 @@ minimum is my call, to keep "n/a" out of a permanent audit trail. It's one const
 When the detail changes a CR I refetch the list instead of patching the row. One more call, but the list
 stays a single source of truth.
 
-I left `cr-api.service.ts` and `fixtures.ts` alone even though they fail `prettier --check`. They arrived
-that way. I formatted what I touched.
-
 ## 6. Where I used AI
 
 I used Claude throughout this exercise. The loop was usually: talk through the problem and the options,
