@@ -13,8 +13,8 @@ async function render(user: ReqUser, id: string): Promise<ComponentFixture<CrDet
 	});
 	await TestBed.compileComponents();
 	const fixture = TestBed.createComponent(CrDetailComponent);
-	fixture.componentInstance.id = id;
-	fixture.detectChanges(); // ngOnInit -> load()
+	fixture.componentRef.setInput('id', id);
+	fixture.detectChanges(); // ngOnChanges -> load()
 	await flush(); // let the mock API resolve
 	fixture.detectChanges(); // render the loaded state
 	return fixture;
@@ -51,5 +51,14 @@ describe('CrDetailComponent', () => {
 		expect(rejectBtn).not.toBeNull(); // shown, not hidden
 		expect(rejectBtn.disabled).toBe(true);
 		expect(fieldset.disabled).toBe(true);
+	});
+
+	it('loads the new change request when the id input changes', async () => {
+		const fixture = await render(users.approver, 'CR-1');
+		fixture.componentRef.setInput('id', 'CR-2');
+		fixture.detectChanges(); // ngOnChanges -> load()
+		await flush();
+		fixture.detectChanges();
+		expect(fixture.nativeElement.querySelector('.cr-detail__header h2').textContent).toContain('Replace SKU-B supplier');
 	});
 });
