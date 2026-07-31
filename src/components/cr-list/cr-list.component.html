@@ -16,9 +16,14 @@
 		<button type="button" (click)="load()">Retry</button>
 	</div>
 
+	<!-- Three distinct "nothing here" cases: the load failed, the org has no CRs, or the filter hid them all. -->
 	<p *ngIf="state.status === 'empty'" class="cr-list__empty">No change requests to show.</p>
 
-	<table *ngIf="state.status === 'loaded'" class="cr-list__table">
+	<p *ngIf="state.status === 'loaded' && !hasVisibleRows" class="cr-list__no-matches">
+		No change requests with status {{ statusFilter }}.
+	</p>
+
+	<table *ngIf="state.status === 'loaded' && hasVisibleRows" class="cr-list__table">
 		<thead>
 			<tr>
 				<th>ID</th>

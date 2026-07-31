@@ -52,6 +52,14 @@ export class CrListComponent implements OnInit {
 		this.statusFilter = value as CrStatus | 'ALL';
 	}
 
+	/**
+	 * Whether the active filter left anything to render. Only meaningful once the load has finished —
+	 * the template pairs it with `state.status` so an in-flight or failed load never reads as "empty".
+	 */
+	get hasVisibleRows(): boolean {
+		return this.visibleRows.length > 0;
+	}
+
 	/** Rows to render, after applying the active status filter. */
 	get visibleRows(): CrSummary[] {
 		let rows = this.state.data ?? [];
