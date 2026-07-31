@@ -7,6 +7,7 @@ import { CrDetail, TimelineEntry } from '../../models/cr.models';
 import { idle, loading, ViewState } from '../../common/view-state';
 import { computeDiff, DiffRow } from '../diff.util';
 import { formatMoney } from '../../common/money.util';
+import { canApprovePolicy } from '../../common/permissions';
 
 /**
  * Change Request DETAIL page: loads a CR and renders the diff/preview, the approval timeline, and
@@ -59,14 +60,23 @@ export class CrDetailComponent implements OnInit {
 		return this.detail?.audit ?? [];
 	}
 
-	/** Whether the current user may approve the loaded CR. */
-	get canApprove(): boolean {
-		// NOTE: this only looks at the CR status. The UI must also respect the user's permissions.
-		return this.detail?.status === 'PENDING_APPROVAL';
+	/**
+	 * Whether the current user holds review authority over this org's CRs. The `cr_{action}_{scope}`
+	 * convention has no reject policy, so reject is treated as the negative outcome of the same
+	 * authority as approve: a reviewer who may approve may also reject.
+	 */
+	private get canReview(): boolean {
+		return canApprovePolicy(this.session.user);
 	}
 
+	/** Whether the current user may approve the loaded CR. */
+	get canApprove(): boolean {
+		return this.detail?.status === 'PENDING_APPROVAL' && this.canReview;
+	}
+
+	/** Whether the current user may reject the loaded CR. */
 	get canReject(): boolean {
-		return this.detail?.status === 'PENDING_APPROVAL';
+		return this.detail?.status === 'PENDING_APPROVAL' && this.canReview;
 	}
 
 	fmt(amount: number): string {

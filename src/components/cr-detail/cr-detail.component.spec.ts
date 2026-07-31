@@ -31,4 +31,26 @@ describe('CrDetailComponent', () => {
 		const approveBtn: HTMLButtonElement = fixture.nativeElement.querySelector('.cr-actions__approve');
 		expect(approveBtn.disabled).toBe(true);
 	});
+
+	it('enables Approve for a permitted approver on a pending CR', async () => {
+		// Guards the opposite direction: gating everyone out would satisfy the test above.
+		const fixture = await render(users.approver, 'CR-1'); // approver: cr_a_o
+		const approveBtn: HTMLButtonElement = fixture.nativeElement.querySelector('.cr-actions__approve');
+		expect(approveBtn.disabled).toBe(false);
+	});
+
+	it('disables Approve on a CR that is no longer pending, even for a permitted approver', async () => {
+		const fixture = await render(users.approver, 'CR-2'); // CR-2 is APPLIED — a terminal state
+		const approveBtn: HTMLButtonElement = fixture.nativeElement.querySelector('.cr-actions__approve');
+		expect(approveBtn.disabled).toBe(true);
+	});
+
+	it('keeps the Reject controls visible but disabled for a read-only viewer', async () => {
+		const fixture = await render(users.viewer, 'CR-1');
+		const rejectBtn: HTMLButtonElement = fixture.nativeElement.querySelector('.cr-actions__reject-btn');
+		const fieldset: HTMLFieldSetElement = fixture.nativeElement.querySelector('.cr-actions__reject');
+		expect(rejectBtn).not.toBeNull(); // shown, not hidden — same answer as Approve gives
+		expect(rejectBtn.disabled).toBe(true);
+		expect(fieldset.disabled).toBe(true);
+	});
 });

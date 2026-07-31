@@ -55,3 +55,11 @@ button:disabled {
 .cr-diff__row[data-kind='removed'] {
 	background: #fdecea;
 }
+.cr-actions__reject {
+	border: 0;
+	margin: 0;
+	padding: 0.5rem 0;
+}
+.cr-actions__reject:disabled {
+	opacity: 0.5;
+}
